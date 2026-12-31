@@ -4,6 +4,11 @@ class Cloudy < Formula
   url "https://data.nublado.org/cloudy_releases/c25/c25.00.tar.gz"
   sha256 "12a4fac7a29f888f56b37885df0067c92eae47a53c78060743e3c92140add5f3"
 
+  livecheck do
+    url "https://gitlab.nublado.org/cloudy/cloudy.git"
+    regex(/^c(\d+(?:\.\d+)+)$/i)
+  end
+
   def install
     # to change the number of make jobs, you can set the environment
     # variable:
@@ -17,21 +22,6 @@ class Cloudy < Formula
     pkgshare.install "data"
   end
 
-  def post_install
-    puts <<~EOS
-      Cloudy has been installed successfully!
-
-      To run Cloudy:
-      $ cloudy
-
-      To test Cloudy, you can run:
-      $ cloudy
-      test<CR>
-      <CR>
-
-    EOS
-  end
-
   def caveats
     <<~EOS
       To change the number of make jobs, you can set the
@@ -43,7 +33,18 @@ class Cloudy < Formula
       You MUST set the environment variable CLOUDY_DATA_PATH to point to
       the data directory:
 
-      $ export CLOUDY_DATA_PATH=#{pkgshare}/data
+      $ export CLOUDY_DATA_PATH=#{opt_pkgshare}/data
+
+      To test Cloudy, you can run:
+
+      $ cloudy
+      test<CR>
+      <CR>
     EOS
+  end
+
+  test do
+    ENV["CLOUDY_DATA_PATH"] = "#{pkgshare}/data"
+    assert_match "Cloudy exited OK", pipe_output(bin/"cloudy", "test\n")
   end
 end
