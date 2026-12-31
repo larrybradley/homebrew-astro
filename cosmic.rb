@@ -2,9 +2,13 @@ class Cosmic < Formula
   desc "Calculate cosmological distances and timescales"
   ## homepage "https://www.kempner.net/code.php#cosmic"
   homepage "https://github.com/joshkempner/Cosmic"
-  url "https://github.com/joshkempner/Cosmic/archive/refs/heads/main.zip"
-  version "2.1.5"
-  sha256 "35c8722e740cceb3654db37f70c217eea9dbd9ebc001d3d2de106625543db0ab"
+  url "https://github.com/joshkempner/Cosmic/archive/f984ed13496990da43b5e104a024ecf4ec7f4112.tar.gz"
+  version "2.1.0"
+  sha256 "aeef1f76b37e554c132126f5e8f186d22e125fccc5b9b95b7e798a572dbd3a47"
+
+  livecheck do
+    skip "Pinned to a commit because upstream has no tagged releases"
+  end
 
   # change default cosmology to (H, O_m, O_l) = (0.7, 0.3, 0.7)
   patch :DATA
@@ -13,6 +17,11 @@ class Cosmic < Formula
     system "make", "all"
     bin.install "cosmic"
     prefix.install "README", "LICENSE"
+  end
+
+  test do
+    output = shell_output("#{bin}/cosmic z=1 quiet=yes prompt=no")
+    assert_match "H_0 = 70, Omega_m = 0.3, Omega_L = 0.7", output
   end
 end
 
