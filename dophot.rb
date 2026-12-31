@@ -1,9 +1,13 @@
 class Dophot < Formula
   desc "PSF-fitting photometry"
   homepage "https://github.com/M1TDoPHOT/DoPHOT_C"
-  url "https://www.stsci.edu/~lbradley/homebrew/dophot-4.2.tar.gz"
+  url "https://github.com/M1TDoPHOT/DoPHOT_C/archive/d434662e918854d96eb8d607506a433cd2ff7a48.tar.gz"
   version "4.2"
-  sha256 "4f332ed0aa3b5f8dd48785db4a2e949d7925a3c400e1cab03b78fa4c40042031"
+  sha256 "8c0e771059ce52f826f494f5d1502af84eaadf9c19aec96b5780605c58fe0038"
+
+  livecheck do
+    skip "Pinned to a commit because upstream has no tagged releases"
+  end
 
   depends_on "cfitsio"
 
@@ -14,10 +18,20 @@ class Dophot < Formula
   end
 
   def install
-    system "make", "test"
     system "make", "dophot"
     bin.install "working_data/dophot"
-    (share/"dophot").install "working_data/param_default_c"
-    (share/"dophot").install "verif_data/pm"
+    pkgshare.install "working_data/param_default_c"
+    pkgshare.install "verif_data/pm"
+    pkgshare.install "verif_data/J0159.8.chip_01.fits"
+    pkgshare.install "verif_data/obj_in_J0159.8.chip_01"
+  end
+
+  test do
+    # Run the upstream verification example. dophot exits with status 1
+    # even after a successful run.
+    cp pkgshare.children, testpath
+    output = pipe_output(bin/"dophot", "pm\n", 1)
+    assert_match "Welcome to DoPHOT v #{version}", output
+    assert_path_exists testpath/"obj_out_J0159.8.chip_01"
   end
 end
