@@ -1,0 +1,23 @@
+name: Audit
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    # Weekly, to catch source URLs that have gone away.
+    - cron: "0 12 * * 1"
+
+jobs:
+  audit:
+    runs-on: macos-latest
+    steps:
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Check style
+        run: brew style larrybradley/astro
+
+      - name: Audit formulae
+        run: brew audit --strict --online --tap larrybradley/astro
