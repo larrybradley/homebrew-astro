@@ -12,7 +12,8 @@ install larrybradley/astro/<formula>`.
 
 Docs
 ----
-`brew help`, `man brew`, or the Homebrew [wiki][1].
+`brew help`, `man brew`, or the Homebrew [docs][2].
 
 
-[1]: http://wiki.github.com/Homebrew/homebrew
+[1]: https://brew.sh
+[2]: https://docs.brew.sh
